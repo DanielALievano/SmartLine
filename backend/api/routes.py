@@ -66,6 +66,8 @@ class PipelineScore(BaseModel):
     faithfulness: float
     answer_relevancy: float
     context_precision: float
+    context_recall: float
+    answer_correctness: float
 
 
 class EvaluateResponse(BaseModel):
@@ -113,6 +115,8 @@ async def evaluate(request: EvaluateRequest):
                 faithfulness=eval_result.faithfulness,
                 answer_relevancy=eval_result.answer_relevancy,
                 context_precision=eval_result.context_precision,
+                context_recall=eval_result.context_recall,
+                answer_correctness=eval_result.answer_correctness,
             )
         )
         per_sample[pipeline.name] = eval_result.per_sample

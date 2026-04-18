@@ -1,6 +1,6 @@
 """Tests for the cross-encoder reranker."""
 
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock
 import pytest
 
 from backend.reranking.cross_encoder_reranker import CrossEncoderReranker, RetrievedChunk
@@ -18,11 +18,9 @@ class TestCrossEncoderReranker:
         reranker = CrossEncoderReranker()
         assert reranker.rerank("query", []) == []
 
-    @patch("backend.reranking.cross_encoder_reranker.CrossEncoder")
-    def test_rerank_returns_top_k(self, mock_ce_cls):
+    def test_rerank_returns_top_k(self):
         mock_model = MagicMock()
         mock_model.predict.return_value = [0.9, 0.2, 0.7, 0.1, 0.5]
-        mock_ce_cls.return_value = mock_model
 
         reranker = CrossEncoderReranker(top_k=3)
         reranker._model = mock_model  # bypass lazy load
@@ -31,14 +29,11 @@ class TestCrossEncoderReranker:
         result = reranker.rerank("What is context?", chunks)
 
         assert len(result) == 3
-        # Highest score first
         assert result[0].score >= result[1].score >= result[2].score
 
-    @patch("backend.reranking.cross_encoder_reranker.CrossEncoder")
-    def test_rerank_scores_updated(self, mock_ce_cls):
+    def test_rerank_scores_updated(self):
         mock_model = MagicMock()
         mock_model.predict.return_value = [0.3, 0.8]
-        mock_ce_cls.return_value = mock_model
 
         reranker = CrossEncoderReranker(top_k=2)
         reranker._model = mock_model

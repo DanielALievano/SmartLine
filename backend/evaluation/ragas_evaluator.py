@@ -11,6 +11,8 @@ from ragas.metrics import (
     faithfulness,
     answer_relevancy,
     context_precision,
+    context_recall,
+    answer_correctness,
 )
 from langchain_openai import ChatOpenAI, OpenAIEmbeddings
 
@@ -31,6 +33,8 @@ class EvalResult:
     faithfulness: float
     answer_relevancy: float
     context_precision: float
+    context_recall: float
+    answer_correctness: float
     per_sample: List[Dict[str, Any]]
 
 
@@ -62,14 +66,19 @@ class RagasEvaluator:
 
         result = evaluate(
             dataset,
-            metrics=[faithfulness, answer_relevancy, context_precision],
+            metrics=[
+                faithfulness,
+                answer_relevancy,
+                context_precision,
+                context_recall,
+                answer_correctness,
+            ],
             llm=self.llm,
             embeddings=self.embeddings,
             raise_exceptions=False,
         )
 
         df = result.to_pandas()
-
         per_sample = df.to_dict(orient="records")
 
         return EvalResult(
@@ -77,5 +86,7 @@ class RagasEvaluator:
             faithfulness=float(df["faithfulness"].mean()),
             answer_relevancy=float(df["answer_relevancy"].mean()),
             context_precision=float(df["context_precision"].mean()),
+            context_recall=float(df["context_recall"].mean()),
+            answer_correctness=float(df["answer_correctness"].mean()),
             per_sample=per_sample,
         )
